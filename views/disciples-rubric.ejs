@@ -1,0 +1,51 @@
+<%- include('partials/header', { activePage: 'disciples', title: 'Assessment rubric', metaDescription: 'The life group assessment rubric for Growing as Disciples.' }) %>
+<%- include('partials/disciples-nav', { section: 'rubric', role, canWrite }) %>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+
+  <h1 class="text-3xl font-bold font-heading text-primary mb-1">Life Group Assessment Rubric</h1>
+  <p class="text-gray-600 mb-8">The group is the unit assessed, not the individual.</p>
+
+  <div class="space-y-4 mb-10">
+    <% rubric.criteria.forEach(c => { %>
+      <div class="bg-white rounded-2xl shadow p-6">
+        <div class="flex items-start gap-4">
+          <span class="flex-shrink-0 w-10 h-10 rounded-full bg-primary text-white font-bold flex items-center justify-center"><%= c.letter %></span>
+          <div class="flex-1">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
+              <h2 class="text-lg font-bold text-gray-800"><%= c.name %></h2>
+              <span class="text-xs font-semibold uppercase tracking-wide text-secondary">Evaluated <%= c.frequency %></span>
+            </div>
+            <p class="text-gray-700 mb-3"><%= c.what %></p>
+            <p class="text-sm font-semibold text-primary"><%= c.points %></p>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow p-6">
+    <h2 class="font-bold text-primary mb-3">When the rubric is completed</h2>
+    <p class="text-gray-700 mb-4">
+      The attendance register is completed every Sunday. The rubric is completed at the end of each
+      of the eleven components.
+    </p>
+    <ul class="text-sm text-gray-600 grid sm:grid-cols-2 gap-x-6 gap-y-1">
+      <% components.forEach(c => { %>
+        <li><span class="font-bold text-primary"><%= c.no %>.</span> <%= c.name %>
+          <span class="text-gray-400">(after session <%= c.to %>)</span></li>
+      <% }) %>
+    </ul>
+  </div>
+
+  <% if (canWrite) { %>
+    <p class="text-center mt-8">
+      <a href="/disciples/scores" class="inline-flex items-center gap-2 bg-primary hover:bg-accent text-white font-bold px-6 py-3 rounded-full transition">
+        <i class="fas fa-chart-simple"></i> Enter scores for a group
+      </a>
+    </p>
+  <% } %>
+
+</div>
+
+<%- include('partials/footer') %>

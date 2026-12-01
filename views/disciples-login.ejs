@@ -1,0 +1,37 @@
+<%- include('partials/header', { activePage: 'disciples', title: 'Growing as Disciples', metaDescription: 'Growing as Disciples – the discipleship course for members of Revival Fellowship International.' }) %>
+
+<div class="max-w-md mx-auto px-6 py-20">
+  <div class="text-center mb-8">
+    <i class="fas fa-book-open text-5xl text-primary mb-4"></i>
+    <h1 class="text-3xl font-bold font-heading text-primary">Growing as Disciples</h1>
+    <p class="text-gray-600 mt-2">116 sessions for our life groups. Please sign in with the password your facilitator gave you.</p>
+  </div>
+
+  <form method="POST" action="/disciples/login" class="bg-white rounded-2xl shadow-lg p-8 space-y-5">
+    <input type="hidden" name="next" value="<%= next %>">
+
+    <% if (error) { %>
+      <p class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3" role="alert"><%= error %></p>
+    <% } %>
+
+    <div>
+      <label for="password" class="block text-sm font-bold text-gray-700 mb-2">Password</label>
+      <input type="password" id="password" name="password" required autofocus autocomplete="current-password"
+             class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+    </div>
+
+    <button type="submit" class="w-full bg-primary hover:bg-accent text-white font-bold py-3 rounded-full transition">
+      Sign in
+    </button>
+
+    <p class="text-xs text-gray-500 text-center">
+      Facilitators: use your facilitator password to fill in the register and the scores.
+    </p>
+  </form>
+
+  <p class="text-center mt-6 text-sm text-gray-500">
+    <a href="/" class="hover:text-primary"><i class="fas fa-arrow-left mr-1"></i>Back to the church website</a>
+  </p>
+</div>
+
+<%- include('partials/footer') %>

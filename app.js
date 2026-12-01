@@ -17,6 +17,8 @@ const eventsController      = require('./controllers/eventsController');
 const seoController         = require('./controllers/seoController');
 const visitController       = require('./controllers/visitController');
 const mediaController       = require('./controllers/mediaController');
+const disciplesController   = require('./controllers/disciplesController');
+const groupsAdminController = require('./controllers/groupsAdminController');
 const { getSettings, defaults: siteDefaults } = require('./lib/settings');
 
 // Express 4 does not catch rejected promises – forward them to the error handler
@@ -86,6 +88,26 @@ app.get('/media/:id',   wrap(mediaController.show));
 app.get('/robots.txt',  seoController.robots);
 app.get('/sitemap.xml', wrap(seoController.sitemap));
 
+// Growing as Disciples – members' area
+const member = disciplesController.requireMember;
+const facilitator = disciplesController.requireFacilitator;
+
+app.get('/disciples/login',   disciplesController.loginForm);
+app.post('/disciples/login',  disciplesController.doLogin);
+app.get('/disciples/logout',  disciplesController.logout);
+
+app.get('/disciples',            member, wrap(disciplesController.home));
+app.get('/disciples/sessions',   member, wrap(disciplesController.contents));
+app.get('/disciples/session/:n', member, wrap(disciplesController.session));
+app.get('/disciples/schedule',   member, wrap(disciplesController.schedule));
+app.get('/disciples/rubric',     member, wrap(disciplesController.rubricPage));
+
+app.get('/disciples/register',                   facilitator, wrap(disciplesController.registerPick));
+app.get('/disciples/register/:groupId/:n',       facilitator, wrap(disciplesController.registerForm));
+app.post('/disciples/register/:groupId/:n',      facilitator, wrap(disciplesController.registerSave));
+app.get('/disciples/scores',                     facilitator, wrap(disciplesController.scores));
+app.post('/disciples/scores/:groupId/:component', facilitator, wrap(disciplesController.scoreSave));
+
 // Admin – auth
 app.get('/admin',           adminController.login);
 app.post('/admin/login',    wrap(adminController.doLogin));
@@ -154,6 +176,16 @@ app.get('/admin/members',              auth, wrap(adminController.membersList));
 app.get('/admin/members/export',       auth, wrap(adminController.membersExport));
 app.post('/admin/members/:id/toggle',  auth, wrap(adminController.memberToggle));
 app.post('/admin/members/:id/delete',  auth, wrap(adminController.memberDelete));
+
+// Admin – life groups for Growing as Disciples
+app.get('/admin/groups',                                auth, wrap(groupsAdminController.list));
+app.post('/admin/groups/create',                        auth, wrap(groupsAdminController.create));
+app.post('/admin/groups/:id/update',                    auth, wrap(groupsAdminController.update));
+app.post('/admin/groups/:id/delete',                    auth, wrap(groupsAdminController.remove));
+app.post('/admin/groups/:id/members',                   auth, wrap(groupsAdminController.memberAdd));
+app.post('/admin/groups/:id/import',                    auth, wrap(groupsAdminController.importMembers));
+app.post('/admin/groups/:id/members/:memberId/toggle',  auth, wrap(groupsAdminController.memberToggle));
+app.post('/admin/groups/:id/members/:memberId/delete',  auth, wrap(groupsAdminController.memberRemove));
 
 // Admin – site settings
 app.get('/admin/settings',         auth, wrap(adminController.settingsEdit));

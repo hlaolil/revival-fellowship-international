@@ -1,0 +1,55 @@
+<%- include('partials/header', { activePage: 'disciples', title: 'Attendance register' }) %>
+<%- include('partials/disciples-nav', { section: 'register', role, canWrite }) %>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+
+  <h1 class="text-3xl font-bold font-heading text-primary mb-1">Attendance register</h1>
+  <p class="text-gray-600 mb-8">Choose your life group, then the session.</p>
+
+  <% if (!groups.length) { %>
+    <div class="bg-orange-50 border border-orange-200 rounded-xl p-6">
+      <p class="text-orange-800 font-semibold mb-2">No life groups yet</p>
+      <p class="text-orange-700 text-sm">
+        Life groups and their members are set up in the admin panel, under
+        <strong>Life Groups</strong>. Ask the church office to add yours.
+      </p>
+    </div>
+  <% } else { %>
+    <% groups.forEach(g => { %>
+      <div class="bg-white rounded-2xl shadow mb-5 overflow-hidden">
+        <div class="px-6 py-4 border-b flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-lg text-gray-800"><%= g.name %></h2>
+            <p class="text-sm text-gray-500">
+              <%= g.facilitator ? g.facilitator + ' · ' : '' %><%= (g.members || []).filter(m => m.active).length %> members
+            </p>
+          </div>
+          <a href="/disciples/register/<%= g._id %>/<%= current.n %>"
+             class="bg-primary hover:bg-accent text-white text-sm font-bold px-5 py-2 rounded-full transition">
+            This Sunday &middot; Session <%= current.n %>
+          </a>
+        </div>
+        <div class="px-6 py-4">
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Another session</label>
+          <div class="flex gap-2">
+            <select class="flex-1 p-2 border border-gray-300 rounded-lg text-sm"
+                    onchange="this.nextElementSibling.href='/disciples/register/<%= g._id %>/'+this.value">
+              <% sessions.forEach(s => { %>
+                <option value="<%= s.n %>" <%= s.n === current.n ? 'selected' : '' %>>
+                  <%= s.n %> &middot; <%= fmt(s.date) %> &middot; <%= titles.get(s.n) %>
+                </option>
+              <% }) %>
+            </select>
+            <a href="/disciples/register/<%= g._id %>/<%= current.n %>"
+               class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-bold px-5 py-2 rounded-lg transition flex items-center">
+              Open
+            </a>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  <% } %>
+
+</div>
+
+<%- include('partials/footer') %>

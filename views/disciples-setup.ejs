@@ -1,0 +1,30 @@
+<%- include('partials/header', { activePage: 'disciples', title: 'Growing as Disciples' }) %>
+
+<div class="max-w-xl mx-auto px-6 py-20 text-center">
+  <i class="fas fa-key text-5xl text-gray-300 mb-4"></i>
+  <h1 class="text-2xl font-bold font-heading text-primary mb-3">Not open yet</h1>
+  <p class="text-gray-600 mb-6">
+    Growing as Disciples is ready, but the passwords have not been set on the server yet.
+    Please check back shortly.
+  </p>
+
+  <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 text-left text-sm text-gray-600">
+    <p class="font-bold text-gray-700 mb-2">For the administrator</p>
+    <p class="mb-2">
+      Set <% missing.forEach((m, i) => { %><% if (i) { %> and <% } %><code class="bg-white border px-1.5 py-0.5 rounded text-primary font-mono text-xs"><%= m %></code><% }) %>
+      in the Vercel project settings, then redeploy.
+    </p>
+    <p class="text-xs text-gray-500">
+      The area stays closed until then, so that it never goes live with the fallback passwords
+      that are in the public repository.
+    </p>
+  </div>
+
+  <p class="mt-8">
+    <a href="/" class="text-sm text-gray-500 hover:text-primary">
+      <i class="fas fa-arrow-left mr-1"></i>Back to the church website
+    </a>
+  </p>
+</div>
+
+<%- include('partials/footer') %>

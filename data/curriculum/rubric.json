@@ -1,0 +1,36 @@
+{
+ "criteria": [
+  {
+   "letter": "A",
+   "name": "Content knowledge",
+   "max": 15,
+   "frequency": "quarterly",
+   "what": "Test drawn from the knowledge checks. One member sits it for the group. The group picks the representative; no member repeats until all have had a turn.",
+   "points": "1 per correct answer, maximum 15"
+  },
+  {
+   "letter": "B",
+   "name": "Knowing one another",
+   "max": 5,
+   "frequency": "quarterly",
+   "what": "5 questions about the group's own members, from what members have shared. Two members sit it; same no-repeat rule.",
+   "points": "1 per correct answer, maximum 5"
+  },
+  {
+   "letter": "C",
+   "name": "Recruitment",
+   "max": null,
+   "frequency": "yearly",
+   "what": "New members who have been prepared by the group to pass the entrance interview by the pastor. A visitor who has not been interviewed scores nothing. A transfer from another life group in the class is not a new member.",
+   "points": "5 per accepted new member, no upper limit"
+  },
+  {
+   "letter": "D",
+   "name": "Attendance Register",
+   "max": null,
+   "frequency": "weekly",
+   "what": "Attendance, engagement and timeliness",
+   "points": "From attendance register"
+  }
+ ]
+}

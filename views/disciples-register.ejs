@@ -1,0 +1,139 @@
+<%- include('partials/header', { activePage: 'disciples', title: `Register · Session ${n}` }) %>
+<%- include('partials/disciples-nav', { section: 'register', role, canWrite }) %>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+
+  <p class="text-xs uppercase tracking-widest text-secondary font-bold">
+    <%= group.name %><%= group.facilitator ? ' · ' + group.facilitator : '' %>
+  </p>
+  <h1 class="text-3xl font-bold font-heading text-primary mt-1">Attendance register</h1>
+  <p class="text-gray-600 mb-2">
+    Session <%= n %> &middot; <%= fmt(date) %> &middot; <%= sessionTitle %>
+  </p>
+  <% if (comp) { %><p class="text-sm text-gray-500 mb-6"><%= comp.name %></p><% } %>
+
+  <% if (saved_) { %>
+    <p class="bg-green-50 border border-green-200 text-green-800 text-sm rounded-lg p-3 mb-6" role="status">
+      <i class="fas fa-check mr-1"></i>Register saved. Total for this session:
+      <strong><%= saved ? saved.total : 0 %></strong>.
+    </p>
+  <% } %>
+
+  <% if (!rows.length) { %>
+    <div class="bg-orange-50 border border-orange-200 rounded-xl p-6">
+      <p class="text-orange-800 font-semibold mb-2">This group has no members yet</p>
+      <p class="text-orange-700 text-sm">Add them in the admin panel under <strong>Life Groups</strong>.</p>
+    </div>
+  <% } else { %>
+
+  <form method="POST" action="/disciples/register/<%= group._id %>/<%= n %>">
+
+    <p class="sm:hidden text-xs text-gray-500 mb-2">
+      <i class="fas fa-arrows-left-right mr-1"></i>Swipe the table sideways to reach every column.
+    </p>
+
+    <div class="bg-white rounded-2xl shadow overflow-x-auto mb-6">
+      <table class="w-full text-sm min-w-[640px]">
+        <thead>
+          <tr class="bg-accent text-white text-xs">
+            <th class="px-3 py-2" colspan="2"></th>
+            <th colspan="<%= ticks.filter(t => t.side === 'present').length %>" class="py-2 border-l border-teal-600">Present</th>
+            <th colspan="<%= ticks.filter(t => t.side === 'absent').length %>" class="py-2 border-l border-teal-600">Absent</th>
+            <th class="border-l border-teal-600"></th>
+          </tr>
+          <tr class="bg-primary text-white">
+            <th class="px-3 py-2 text-left w-10">No.</th>
+            <th class="px-3 py-2 text-left">Name</th>
+            <% ticks.forEach((t, i) => { %>
+              <th class="px-2 py-2 text-center text-xs font-semibold <%= i === 0 || t.side !== ticks[i - 1].side ? 'border-l border-teal-600' : '' %>">
+                <%= t.label %><br><span class="text-teal-200">(<%= t.points %>)</span>
+              </th>
+            <% }) %>
+            <th class="px-3 py-2 text-center w-16 border-l border-teal-600">Total</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          <% rows.forEach((r, i) => { %>
+            <tr class="hover:bg-teal-50" data-row>
+              <td class="px-3 py-2 text-gray-500"><%= i + 1 %></td>
+              <td class="px-3 py-2 font-medium text-gray-800 whitespace-nowrap">
+                <%= r.name %>
+                <input type="hidden" name="memberId" value="<%= r.memberId %>">
+                <input type="hidden" name="memberName" value="<%= r.name %>">
+              </td>
+              <% ticks.forEach((t, k) => { %>
+                <td class="px-2 py-2 text-center <%= k === 0 || t.side !== ticks[k - 1].side ? 'border-l' : '' %>">
+                  <input type="checkbox" name="<%= t.key %>" value="<%= r.memberId %>"
+                         data-points="<%= t.points %>" <%= r[t.key] ? 'checked' : '' %>
+                         aria-label="<%= r.name %> – <%= t.label %>"
+                         class="w-5 h-5 accent-teal-600 cursor-pointer">
+                </td>
+              <% }) %>
+              <td class="px-3 py-2 text-center font-bold text-primary border-l" data-total>0</td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-6 mb-6">
+      <label class="flex items-start gap-3 mb-5 cursor-pointer">
+        <input type="checkbox" name="timeliness" id="timeliness" value="1"
+               <%= saved && saved.timeliness ? 'checked' : '' %>
+               class="w-5 h-5 accent-teal-600 mt-0.5">
+        <span>
+          <span class="font-bold text-gray-800">Started on time (1 point)</span>
+          <span class="block text-xs text-gray-500">Within five minutes of the appointed time, with the facilitator and at least half the roll present.</span>
+        </span>
+      </label>
+
+      <label for="note" class="block text-sm font-bold text-gray-700 mb-2">
+        Who was missing, and who will visit or call them this week?
+      </label>
+      <textarea name="note" id="note" rows="3"
+                class="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-transparent"><%= saved ? saved.note || '' : '' %></textarea>
+
+      <p class="mt-5 pt-4 border-t text-right text-lg">
+        <span class="text-gray-600">Session total</span>
+        <strong class="text-primary text-2xl ml-3" id="grand">0</strong>
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3 justify-between items-center">
+      <a href="/disciples/register" class="text-sm text-gray-500 hover:text-primary">
+        <i class="fas fa-arrow-left mr-1"></i>All groups
+      </a>
+      <button type="submit" class="bg-primary hover:bg-accent text-white font-bold px-8 py-3 rounded-full transition">
+        Save register
+      </button>
+    </div>
+  </form>
+  <% } %>
+
+</div>
+
+<script>
+  // Totals update as boxes are ticked, so the facilitator sees the score before saving.
+  function recount() {
+    var grand = 0;
+    document.querySelectorAll('[data-row]').forEach(function (row) {
+      var sum = 0;
+      row.querySelectorAll('input[type=checkbox]').forEach(function (cb) {
+        if (cb.checked) sum += Number(cb.dataset.points || 0);
+      });
+      var cell = row.querySelector('[data-total]');
+      if (cell) cell.textContent = sum;
+      grand += sum;
+    });
+    var t = document.getElementById('timeliness');
+    if (t && t.checked) grand += 1;
+    var out = document.getElementById('grand');
+    if (out) out.textContent = grand;
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target.type === 'checkbox') recount();
+  });
+  recount();
+</script>
+
+<%- include('partials/footer') %>

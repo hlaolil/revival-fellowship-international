@@ -1,0 +1,34 @@
+<%# Sub-navigation for the members' area. Locals: section, role, canWrite %>
+<%
+  const dnav = [
+    { key: 'home',     href: '/disciples',          icon: 'fa-house',           label: 'This Sunday' },
+    { key: 'contents', href: '/disciples/sessions', icon: 'fa-list-ol',         label: 'All sessions' },
+    { key: 'schedule', href: '/disciples/schedule', icon: 'fa-calendar-days',   label: 'Schedule' },
+    { key: 'rubric',   href: '/disciples/rubric',   icon: 'fa-clipboard-check', label: 'Rubric' },
+  ];
+  const dfac = [
+    { key: 'register', href: '/disciples/register', icon: 'fa-user-check',  label: 'Register' },
+    { key: 'scores',   href: '/disciples/scores',   icon: 'fa-chart-simple', label: 'Scores' },
+  ];
+%>
+<div class="bg-accent text-white">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6">
+    <nav class="flex flex-wrap items-center gap-1 py-2 text-sm" aria-label="Growing as Disciples">
+      <% dnav.concat(canWrite ? dfac : []).forEach(i => { %>
+        <a href="<%= i.href %>"
+           class="flex items-center gap-2 px-3 py-2 rounded-md transition hover:bg-teal-700 <%= section === i.key ? 'bg-teal-800 font-bold' : '' %>">
+          <i class="fas <%= i.icon %> text-teal-200"></i><span><%= i.label %></span>
+        </a>
+      <% }) %>
+      <span class="ml-auto flex items-center gap-3 text-xs text-teal-200">
+        <span class="hidden sm:inline">
+          <i class="fas fa-user-lock"></i>
+          <%= role === 'admin' ? 'Admin' : role === 'facilitator' ? 'Facilitator' : 'Member' %>
+        </span>
+        <% if (role !== 'admin') { %>
+          <a href="/disciples/logout" class="underline hover:text-white">Sign out</a>
+        <% } %>
+      </span>
+    </nav>
+  </div>
+</div>

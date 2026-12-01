@@ -11,6 +11,9 @@
   <meta name="author" content="Letlotlo Hlaoli">
   <meta name="description" content="<%= pageDescription %>">
   <meta name="keywords" content="Revival Fellowship International, RFI, church, Lesotho, Butha-Buthe, ministry, worship, discipleship">
+  <% if (typeof currentPath !== 'undefined' && String(currentPath).startsWith('/disciples')) { %>
+  <meta name="robots" content="noindex, nofollow">
+  <% } %>
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -58,6 +61,7 @@
     { label: 'Get Involved', cta: true, items: [
       { href: '/visit', page: 'visit', label: 'Plan Your Visit',  icon: 'fa-map-location-dot' },
       { href: '/join',  page: 'join',  label: 'Connect With Us',  icon: 'fa-hand-holding-heart' },
+      { href: '/disciples', page: 'disciples', label: 'Growing as Disciples', icon: 'fa-book-open' },
       ...(site.givingEnabled ? [{ href: '/give', page: 'give', label: 'Give', icon: 'fa-gift' }] : []),
     ] },
   ];

@@ -1,0 +1,94 @@
+<%- include('partials/header', { activePage: 'disciples', title: 'Rubric scores' }) %>
+<%- include('partials/disciples-nav', { section: 'scores', role, canWrite }) %>
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+
+  <h1 class="text-3xl font-bold font-heading text-primary mb-1">Rubric scores</h1>
+  <p class="text-gray-600 mb-8">
+    Criteria A, B and C are entered at the end of each component. Criterion D adds itself up from
+    the registers.
+  </p>
+
+  <% if (!groups.length) { %>
+    <div class="bg-orange-50 border border-orange-200 rounded-xl p-6">
+      <p class="text-orange-800 font-semibold mb-2">No life groups yet</p>
+      <p class="text-orange-700 text-sm">Set them up in the admin panel under <strong>Life Groups</strong>.</p>
+    </div>
+  <% } else { %>
+
+    <!-- Group picker -->
+    <div class="flex flex-wrap gap-2 mb-8">
+      <% groups.forEach(g => { %>
+        <a href="/disciples/scores?group=<%= g._id %>"
+           class="px-4 py-2 rounded-full text-sm font-semibold transition <%= chosen && String(chosen._id) === String(g._id) ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %>">
+          <%= g.name %>
+        </a>
+      <% }) %>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-6 mb-8 flex flex-wrap items-baseline justify-between gap-3">
+      <div>
+        <p class="font-bold text-lg text-gray-800"><%= chosen.name %></p>
+        <p class="text-sm text-gray-500">
+          <%= chosen.facilitator ? chosen.facilitator + ' · ' : '' %>
+          <%= registers.length %> register<%= registers.length === 1 ? '' : 's' %> filled in
+        </p>
+      </div>
+      <p class="text-right">
+        <span class="block text-xs uppercase tracking-widest text-gray-400">Total so far</span>
+        <span class="text-3xl font-bold text-primary"><%= grand %></span>
+      </p>
+    </div>
+
+    <% rows.forEach(r => { %>
+      <form method="POST" action="/disciples/scores/<%= chosen._id %>/<%= r.comp.no %>"
+            class="bg-white rounded-2xl shadow mb-4 overflow-hidden">
+        <div class="px-6 py-4 border-b flex flex-wrap items-baseline justify-between gap-2 <%= r.entered ? '' : 'bg-gray-50' %>">
+          <div class="flex items-center gap-3">
+            <span class="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-white font-bold flex items-center justify-center text-sm"><%= r.comp.no %></span>
+            <div>
+              <p class="font-bold text-gray-800"><%= r.comp.name %></p>
+              <p class="text-xs text-gray-500">Sessions <%= r.comp.from %>&ndash;<%= r.comp.to %></p>
+            </div>
+          </div>
+          <p class="text-right">
+            <span class="block text-xs uppercase tracking-wide text-gray-400">Component total</span>
+            <span class="text-2xl font-bold text-primary"><%= r.total %></span>
+          </p>
+        </div>
+
+        <div class="px-6 py-5 grid grid-cols-2 sm:grid-cols-4 gap-4 items-end">
+          <label class="block">
+            <span class="block text-xs font-bold text-gray-700 mb-1">A &middot; Content <span class="text-gray-400">/15</span></span>
+            <input type="number" name="a" min="0" max="15" value="<%= r.a %>"
+                   class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold text-gray-700 mb-1">B &middot; Knowing <span class="text-gray-400">/5</span></span>
+            <input type="number" name="b" min="0" max="5" value="<%= r.b %>"
+                   class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+          </label>
+          <label class="block">
+            <span class="block text-xs font-bold text-gray-700 mb-1">C &middot; Recruitment</span>
+            <input type="number" name="c" min="0" step="5" value="<%= r.c %>"
+                   class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-transparent">
+          </label>
+          <div>
+            <span class="block text-xs font-bold text-gray-700 mb-1">D &middot; Register</span>
+            <p class="p-2 bg-gray-100 rounded-lg text-sm font-bold text-gray-700"><%= r.d %></p>
+          </div>
+        </div>
+
+        <div class="px-6 pb-5 text-right">
+          <button type="submit" class="bg-primary hover:bg-accent text-white text-sm font-bold px-6 py-2 rounded-full transition">
+            Save component <%= r.comp.no %>
+          </button>
+        </div>
+      </form>
+    <% }) %>
+
+  <% } %>
+
+</div>
+
+<%- include('partials/footer') %>

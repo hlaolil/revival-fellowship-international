@@ -7,7 +7,7 @@ function baseUrl(req) {
 }
 
 exports.robots = (req, res) => {
-  res.type('text/plain').send(`User-agent: *\nDisallow: /admin\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`);
+  res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /disciples\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`);
 };
 
 exports.sitemap = async (req, res) => {
