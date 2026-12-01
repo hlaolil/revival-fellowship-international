@@ -8,10 +8,20 @@ const crypto = require('crypto');
 const C = require('../lib/curriculum');
 const G = require('../lib/groups');
 
-const MEMBER_PASSWORD      = process.env.DISCIPLES_PASSWORD || 'rfi-disciples-2026';
-const FACILITATOR_PASSWORD = process.env.FACILITATOR_PASSWORD || 'rfi-facilitator-2026';
+// The fallback passwords below are in a public repository, so they are only ever
+// used when running locally. In production the area stays shut until the real
+// passwords are set, rather than quietly going live with a password anyone can read.
+const IN_CLOUD = Boolean(process.env.VERCEL || process.env.RENDER);
+const MEMBER_PASSWORD      = process.env.DISCIPLES_PASSWORD   || (IN_CLOUD ? '' : 'rfi-disciples-2026');
+const FACILITATOR_PASSWORD = process.env.FACILITATOR_PASSWORD || (IN_CLOUD ? '' : 'rfi-facilitator-2026');
 const ADMIN_PASSWORD       = process.env.ADMIN_PASSWORD || 'rfi-admin-2026';
 const SESSION_TTL_MS = 30 * 24 * 3600000;   // a month: members read on their phones
+
+const CONFIGURED = Boolean(MEMBER_PASSWORD && FACILITATOR_PASSWORD);
+const MISSING = [
+  MEMBER_PASSWORD ? null : 'DISCIPLES_PASSWORD',
+  FACILITATOR_PASSWORD ? null : 'FACILITATOR_PASSWORD',
+].filter(Boolean);
 
 const SECRETS = { member: MEMBER_PASSWORD, facilitator: FACILITATOR_PASSWORD };
 
@@ -74,13 +84,26 @@ function render(req, res, view, data) {
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
 
+// Shown instead of the area when the passwords have not been set on the server.
+function notConfigured(req, res) {
+  res.status(503).render('disciples-setup', {
+    title: 'Growing as Disciples',
+    currentYear: new Date().getFullYear(),
+    lastModified: new Date().toLocaleString(),
+    activePage: 'disciples',
+    missing: MISSING,
+  });
+}
+
 exports.requireMember = (req, res, next) => {
+  if (!CONFIGURED && !adminSignedIn(req)) return notConfigured(req, res);
   if (roleOf(req)) return next();
   const back = encodeURIComponent(req.originalUrl);
   res.redirect(`/disciples/login?next=${back}`);
 };
 
 exports.requireFacilitator = (req, res, next) => {
+  if (!CONFIGURED && !adminSignedIn(req)) return notConfigured(req, res);
   const role = roleOf(req);
   if (canWrite(role)) return next();
   if (role) {
@@ -95,6 +118,7 @@ exports.requireFacilitator = (req, res, next) => {
 };
 
 exports.loginForm = (req, res) => {
+  if (!CONFIGURED) return notConfigured(req, res);
   if (roleOf(req)) return res.redirect('/disciples');
   render(req, res, 'disciples-login', {
     title: 'Growing as Disciples', error: null, next: req.query.next || '/disciples',
@@ -102,6 +126,7 @@ exports.loginForm = (req, res) => {
 };
 
 exports.doLogin = (req, res) => {
+  if (!CONFIGURED) return notConfigured(req, res);
   const given = String(req.body.password || '');
   const next = String(req.body.next || '/disciples');
   const safeNext = next.startsWith('/disciples') ? next : '/disciples';
