@@ -1,0 +1,79 @@
+<%- include('partials/header', { activePage: 'disciples', title: 'Session schedule', metaDescription: 'The full schedule of Growing as Disciples sessions.' }) %>
+<%- include('partials/disciples-nav', { section: 'schedule', role, canWrite }) %>
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+
+  <h1 class="text-3xl font-bold font-heading text-primary mb-1">Session schedule</h1>
+  <p class="text-gray-600 mb-8">
+    <%= sessions.length %> sessions &middot; <%= fmt(sessions[0].date) %> to <%= fmt(sessions[sessions.length - 1].date) %>
+    &middot; <%= breakCount %> Sundays off
+  </p>
+
+  <!-- Components -->
+  <div class="bg-white rounded-2xl shadow overflow-hidden mb-10">
+    <table class="w-full text-sm">
+      <thead class="bg-primary text-white text-left">
+        <tr>
+          <th class="px-4 py-3 w-10"></th>
+          <th class="px-4 py-3">Component</th>
+          <th class="px-4 py-3 hidden sm:table-cell">Sessions</th>
+          <th class="px-4 py-3">From</th>
+          <th class="px-4 py-3">To</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        <% components.forEach(c => {
+             const a = sessions.find(s => s.n === c.from) || {};
+             const b = sessions.find(s => s.n === c.to) || {}; %>
+          <tr class="hover:bg-teal-50">
+            <td class="px-4 py-3 font-bold text-primary"><%= c.no %></td>
+            <td class="px-4 py-3">
+              <span class="block font-semibold text-gray-800"><%= c.name %></span>
+              <span class="block text-xs text-gray-500"><%= c.nameSe %></span>
+            </td>
+            <td class="px-4 py-3 hidden sm:table-cell text-gray-600"><%= c.from %>&ndash;<%= c.to %></td>
+            <td class="px-4 py-3 text-gray-600"><%= fmt(a.date) %></td>
+            <td class="px-4 py-3 text-gray-600"><%= fmt(b.date) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Every Sunday -->
+  <h2 class="text-xl font-bold font-heading text-primary mb-3">Every Sunday</h2>
+  <p class="text-sm text-gray-600 mb-4">Shaded rows are Sundays with no meeting.</p>
+
+  <div class="bg-white rounded-2xl shadow overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-primary text-white text-left">
+        <tr>
+          <th class="px-4 py-3 w-16">No.</th>
+          <th class="px-4 py-3">Date</th>
+          <th class="px-4 py-3">Session</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        <% rows.forEach(r => { %>
+          <tr class="<%= r.reason ? 'bg-gray-100 text-gray-500 italic' : (r.n === current.n ? 'bg-orange-50' : 'hover:bg-teal-50') %>">
+            <td class="px-4 py-2 font-bold <%= r.reason ? '' : 'text-primary' %>"><%= r.reason ? '—' : r.n %></td>
+            <td class="px-4 py-2 whitespace-nowrap"><%= fmt(r.date) %></td>
+            <td class="px-4 py-2">
+              <% if (r.reason) { %>
+                <%= r.reason %>
+              <% } else { %>
+                <a href="/disciples/session/<%= r.n %>" class="text-gray-800 hover:text-primary font-medium"><%= r.title %></a>
+                <% if (r.n === current.n) { %>
+                  <span class="ml-2 text-xs font-bold text-secondary uppercase">This Sunday</span>
+                <% } %>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,88 @@
+<%- include('partials/header', { activePage: 'disciples', title: 'Growing as Disciples', metaDescription: 'Growing as Disciples – the discipleship course for members of Revival Fellowship International.' }) %>
+<%- include('partials/disciples-nav', { section: 'home', role, canWrite }) %>
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+
+  <h1 class="text-3xl font-bold font-heading text-primary mb-1">Growing as Disciples</h1>
+  <p class="text-gray-600 mb-8"><%= totalSessions %> sessions &middot; Revival Fellowship International</p>
+
+  <!-- This Sunday -->
+  <section class="bg-white rounded-2xl shadow-lg overflow-hidden mb-10">
+    <div class="bg-primary text-white px-6 py-4">
+      <p class="text-xs uppercase tracking-widest text-teal-100">This Sunday</p>
+      <p class="text-2xl font-bold font-heading"><%= fmt(current.date) %></p>
+    </div>
+    <div class="p-6">
+      <p class="text-sm text-secondary font-bold uppercase tracking-wide mb-1">
+        Session <%= current.n %> &middot; <%= comp ? comp.name : '' %>
+      </p>
+      <h2 class="text-2xl font-bold text-gray-800 mb-4"><%= adult ? adult.title : '' %></h2>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <a href="/disciples/session/<%= current.n %>?book=adult"
+           class="flex items-center gap-3 bg-primary hover:bg-accent text-white rounded-xl px-5 py-4 transition">
+          <i class="fas fa-book text-2xl"></i>
+          <span>
+            <span class="block font-bold">Read the adult session</span>
+            <span class="block text-xs text-teal-100"><%= adult ? adult.title : '' %></span>
+          </span>
+        </a>
+        <a href="/disciples/session/<%= current.n %>?book=children"
+           class="flex items-center gap-3 bg-secondary hover:bg-orange-500 text-white rounded-xl px-5 py-4 transition">
+          <i class="fas fa-child-reaching text-2xl"></i>
+          <span>
+            <span class="block font-bold">Children's session</span>
+            <span class="block text-xs text-orange-50"><%= children ? children.title : '' %></span>
+          </span>
+        </a>
+      </div>
+
+      <p class="mt-4 text-sm text-gray-500">
+        Also available in Sesotho:
+        <a href="/disciples/session/<%= current.n %>?book=children-se" class="text-primary font-semibold hover:underline">
+          Buka ea Bana &middot; Thuto <%= current.n %>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Next meeting -->
+  <% if (next) { %>
+    <section class="bg-white rounded-2xl shadow p-6 mb-10">
+      <h2 class="font-bold text-primary mb-2"><i class="fas fa-forward mr-2"></i>Next meeting</h2>
+      <p class="text-gray-700">
+        Session <%= next.n %> on <strong><%= fmt(next.date) %></strong>.
+      </p>
+      <% if (breaks.length) { %>
+        <p class="mt-2 text-sm text-gray-600">
+          No meeting on
+          <% breaks.forEach((b, i) => { %><%= i ? ', ' : '' %><strong><%= fmt(b.date) %></strong> (<%= b.reason %>)<% }) %>.
+        </p>
+      <% } %>
+    </section>
+  <% } else { %>
+    <section class="bg-white rounded-2xl shadow p-6 mb-10">
+      <h2 class="font-bold text-primary mb-2">The course is complete</h2>
+      <p class="text-gray-700">All <%= totalSessions %> sessions have been held. Every session stays here to read again.</p>
+    </section>
+  <% } %>
+
+  <!-- Components -->
+  <h2 class="text-xl font-bold font-heading text-primary mb-4">The eleven components</h2>
+  <div class="grid sm:grid-cols-2 gap-3">
+    <% components.forEach(c => { %>
+      <a href="/disciples/sessions#c<%= c.no %>"
+         class="bg-white rounded-xl shadow p-4 hover:shadow-md transition flex items-start gap-3 <%= current.n >= c.from && current.n <= c.to ? 'ring-2 ring-secondary' : '' %>">
+        <span class="flex-shrink-0 w-9 h-9 rounded-full bg-primary text-white font-bold flex items-center justify-center text-sm"><%= c.no %></span>
+        <span>
+          <span class="block font-bold text-gray-800"><%= c.name %></span>
+          <span class="block text-xs text-gray-500"><%= c.nameSe %></span>
+          <span class="block text-xs text-gray-400 mt-1">Sessions <%= c.from %>&ndash;<%= c.to %></span>
+        </span>
+      </a>
+    <% }) %>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

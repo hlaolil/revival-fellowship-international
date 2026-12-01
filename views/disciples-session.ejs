@@ -1,0 +1,195 @@
+<%- include('partials/header', { activePage: 'disciples', title: `Session ${n} · ${data.title}`, metaDescription: `Growing as Disciples, session ${n}: ${data.title}.` }) %>
+<%- include('partials/disciples-nav', { section: 'contents', role, canWrite }) %>
+
+<%
+  // Paragraphs in the adult book carry their own inline labels; pull them out so
+  // the page reads like a lesson rather than a wall of text.
+  const LABELS = ['Overview:', 'Objectives:', 'Introduction', 'Reflection Questions:',
+                  'Key Verse:', 'Key Verses:', 'Summary:', 'Conclusion:', 'Application:'];
+  const labelOf = t => LABELS.find(l => t.startsWith(l)) || null;
+%>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+
+  <!-- Session header -->
+  <div class="mb-6">
+    <p class="text-xs uppercase tracking-widest text-secondary font-bold">
+      Session <%= n %><% if (comp) { %> &middot; <%= bookKey === 'children-se' ? comp.nameSe : comp.name %><% } %>
+    </p>
+    <h1 class="text-3xl font-bold font-heading text-primary mt-1"><%= data.title %></h1>
+    <p class="text-gray-500 text-sm mt-1"><%= bookKey === 'children-se' ? data.date : fmt(date) %></p>
+  </div>
+
+  <!-- Book picker -->
+  <div class="flex flex-wrap gap-2 mb-8">
+    <% books.forEach(b => { %>
+      <a href="/disciples/session/<%= n %>?book=<%= b.key %>"
+         class="px-4 py-2 rounded-full text-sm font-semibold transition <%= bookKey === b.key ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' %>">
+        <%= b.label %>
+      </a>
+    <% }) %>
+  </div>
+
+  <% if (breaks.length) { %>
+    <p class="bg-orange-50 border border-orange-200 text-orange-800 text-sm rounded-lg p-3 mb-6">
+      <i class="fas fa-mug-hot mr-1"></i>
+      No meeting on
+      <% breaks.forEach((b, i) => { %><%= i ? ', ' : '' %><strong><%= fmt(b.date) %></strong> (<%= b.reason %>)<% }) %>
+      before this session.
+    </p>
+  <% } %>
+
+  <article class="bg-white rounded-2xl shadow-lg p-6 sm:p-8 mb-6">
+
+  <% if (isAdult) { %>
+    <!-- ── Adult lesson ── -->
+    <% data.body.forEach(t => { %>
+      <% if (t.startsWith('•')) { %>
+        <p class="flex gap-3 text-gray-700 mb-2 ml-1">
+          <span class="text-secondary">&bull;</span><span><%= t.replace(/^•\s*/, '') %></span>
+        </p>
+      <% } else { const lab = labelOf(t); %>
+        <% if (lab) { %>
+          <p class="text-gray-700 leading-relaxed mb-4">
+            <strong class="text-primary"><%= lab.replace(/:$/, '') %></strong>
+            <%= t.slice(lab.length).trim() %>
+          </p>
+        <% } else { %>
+          <p class="text-gray-700 leading-relaxed mb-4"><%= t %></p>
+        <% } %>
+      <% } %>
+    <% }) %>
+
+  <% } else { %>
+    <!-- ── Children's session ── -->
+    <section class="mb-7">
+      <h2 class="font-bold text-primary border-t-2 border-primary pt-2 mb-1">
+        <%= bookKey === 'children-se' ? 'Pale ea rona' : 'Our story' %>
+      </h2>
+      <p class="text-sm italic text-gray-500 mb-3"><%= data.storyRef %></p>
+      <p class="text-gray-800 leading-relaxed text-lg"><%= data.story %></p>
+    </section>
+
+    <section class="mb-7">
+      <h2 class="font-bold text-primary border-t-2 border-primary pt-2 mb-3">
+        <%= bookKey === 'children-se' ? 'Temana ea rona' : 'Our verse' %>
+      </h2>
+      <blockquote class="border-l-4 border-secondary pl-4">
+        <p class="font-heading text-xl text-gray-800 italic"><%= data.verse %></p>
+        <p class="text-sm font-bold text-primary mt-1"><%= data.verseRef %></p>
+      </blockquote>
+    </section>
+
+    <section class="mb-7">
+      <h2 class="font-bold text-primary border-t-2 border-primary pt-2 mb-3">
+        <%= bookKey === 'children-se' ? 'Ha re bue ka eona' : 'Talk about it' %>
+      </h2>
+      <ol class="space-y-3">
+        <% data.talk.forEach((q, i) => { %>
+          <li class="flex gap-3 text-gray-800 text-lg">
+            <span class="font-bold text-secondary"><%= i + 1 %>.</span><span><%= q %></span>
+          </li>
+        <% }) %>
+      </ol>
+    </section>
+
+    <section>
+      <h2 class="font-bold text-primary border-t-2 border-primary pt-2 mb-3">
+        <%= bookKey === 'children-se' ? 'Ha re e etseng' : 'Let us do it' %>
+      </h2>
+      <p class="text-gray-800 leading-relaxed text-lg"><%= data.activity %></p>
+    </section>
+  <% } %>
+  </article>
+
+  <!-- Knowledge check -->
+  <% if (data.kc && data.kc.length) { %>
+    <section class="bg-white rounded-2xl shadow-lg p-6 sm:p-8 mb-6" id="kc">
+      <h2 class="font-bold text-primary border-t-2 border-primary pt-2 mb-4">
+        <%= bookKey === 'children-se' ? 'Tlhahlobo ea tsebo' : 'Knowledge check' %>
+      </h2>
+      <% data.kc.forEach((q, qi) => { %>
+        <div class="mb-6 last:mb-0" data-answer="<%= q.answer === null || q.answer === undefined ? '' : q.answer %>">
+          <p class="font-semibold text-gray-800 mb-3"><%= qi + 1 %>. <%= q.q %></p>
+          <div class="space-y-2">
+            <% q.options.forEach((o, oi) => { %>
+              <button type="button" data-choice="<%= oi %>"
+                      class="kc-option w-full text-left flex items-start gap-3 border border-gray-300 rounded-lg px-4 py-3 hover:bg-teal-50 transition">
+                <span class="font-bold text-primary"><%= 'abcd'[oi] %>)</span>
+                <span class="flex-1"><%= o %></span>
+                <i class="kc-mark fas text-lg"></i>
+              </button>
+            <% }) %>
+          </div>
+          <p class="kc-feedback hidden mt-3 text-sm font-semibold"></p>
+        </div>
+      <% }) %>
+    </section>
+  <% } else if (isAdult) { %>
+    <p class="bg-gray-100 text-gray-600 text-sm rounded-lg p-4 mb-6">
+      <i class="fas fa-circle-info mr-1"></i>
+      The knowledge check for this session has not been written yet.
+    </p>
+  <% } %>
+
+  <!-- Previous / next -->
+  <nav class="flex items-center justify-between gap-3">
+    <% if (prev) { %>
+      <a href="/disciples/session/<%= prev %>?book=<%= bookKey %>"
+         class="flex items-center gap-2 bg-white shadow rounded-full px-5 py-3 text-primary font-semibold hover:shadow-md transition">
+        <i class="fas fa-chevron-left"></i> Session <%= prev %>
+      </a>
+    <% } else { %><span></span><% } %>
+
+    <a href="/disciples/sessions?book=<%= bookKey %>" class="text-sm text-gray-500 hover:text-primary">All sessions</a>
+
+    <% if (next) { %>
+      <a href="/disciples/session/<%= next %>?book=<%= bookKey %>"
+         class="flex items-center gap-2 bg-white shadow rounded-full px-5 py-3 text-primary font-semibold hover:shadow-md transition">
+        Session <%= next %> <i class="fas fa-chevron-right"></i>
+      </a>
+    <% } else { %><span></span><% } %>
+  </nav>
+
+  <% if (canWrite) { %>
+    <p class="text-center mt-8">
+      <a href="/disciples/register" class="text-sm text-primary font-semibold hover:underline">
+        <i class="fas fa-user-check mr-1"></i>Fill in the attendance register for this session
+      </a>
+    </p>
+  <% } %>
+
+</div>
+
+<script>
+  // Tap an answer: the right one turns green, a wrong one turns red and the right
+  // one is shown. Answering again is allowed — this is practice, not a test.
+  document.querySelectorAll('[data-answer]').forEach(function (block) {
+    var answer = block.dataset.answer === '' ? null : Number(block.dataset.answer);
+    var feedback = block.querySelector('.kc-feedback');
+    block.querySelectorAll('.kc-option').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (answer === null) return;
+        var chosen = Number(btn.dataset.choice);
+        block.querySelectorAll('.kc-option').forEach(function (b) {
+          var i = Number(b.dataset.choice);
+          var mark = b.querySelector('.kc-mark');
+          b.classList.remove('bg-green-50', 'border-green-400', 'bg-red-50', 'border-red-300');
+          mark.className = 'kc-mark fas text-lg';
+          if (i === answer) {
+            b.classList.add('bg-green-50', 'border-green-400');
+            mark.classList.add('fa-check', 'text-green-600');
+          } else if (i === chosen) {
+            b.classList.add('bg-red-50', 'border-red-300');
+            mark.classList.add('fa-xmark', 'text-red-500');
+          }
+        });
+        feedback.textContent = chosen === answer ? 'That is right.' : 'Not quite — the right answer is shown.';
+        feedback.className = 'kc-feedback mt-3 text-sm font-semibold ' +
+          (chosen === answer ? 'text-green-700' : 'text-red-600');
+      });
+    });
+  });
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,130 @@
+<%- include('partials/admin-header', { title, currentSection }) %>
+
+<% const SAVED = {
+     created: 'Life group created.', updated: 'Life group updated.',
+     deleted: 'Life group deleted.', member: 'Members added.',
+     removed: 'Member removed.', imported: 'Members imported from the membership forms.',
+   }; %>
+
+<% if (saved && SAVED[saved]) { %>
+  <p class="bg-green-50 border border-green-200 text-green-800 text-sm rounded-lg p-3 mb-6" role="status">
+    <i class="fas fa-check mr-1"></i><%= SAVED[saved] %>
+  </p>
+<% } %>
+
+<div class="bg-white rounded-2xl shadow p-6 mb-8">
+  <h2 class="font-bold text-gray-800 mb-1">Add a life group</h2>
+  <p class="text-sm text-gray-500 mb-4">
+    Facilitators fill in the weekly register at <a href="/disciples/register" class="text-primary hover:underline">/disciples/register</a>.
+  </p>
+  <form method="POST" action="/admin/groups/create" class="flex flex-wrap gap-3">
+    <input type="text" name="name" required placeholder="Group name (e.g. Lehakoe)"
+           class="flex-1 min-w-[12rem] p-3 border border-gray-300 rounded-lg text-sm">
+    <input type="text" name="facilitator" placeholder="Facilitator's name"
+           class="flex-1 min-w-[12rem] p-3 border border-gray-300 rounded-lg text-sm">
+    <button class="bg-primary hover:bg-accent text-white font-semibold px-6 py-3 rounded-lg text-sm transition">
+      Add group
+    </button>
+  </form>
+</div>
+
+<% if (!groups.length) { %>
+  <div class="bg-white rounded-2xl shadow p-16 text-center text-gray-400">
+    <i class="fas fa-users text-5xl mb-4"></i>
+    <p class="text-lg">No life groups yet.</p>
+  </div>
+<% } %>
+
+<div class="space-y-6">
+  <% groups.forEach(g => { %>
+    <div class="bg-white rounded-2xl shadow overflow-hidden">
+
+      <div class="px-6 py-4 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-3">
+        <form method="POST" action="/admin/groups/<%= g._id %>/update" class="flex flex-wrap gap-2 items-center flex-1">
+          <input type="text" name="name" value="<%= g.name %>" required
+                 class="p-2 border border-gray-300 rounded-lg text-sm font-bold w-44">
+          <input type="text" name="facilitator" value="<%= g.facilitator || '' %>" placeholder="Facilitator"
+                 class="p-2 border border-gray-300 rounded-lg text-sm w-44">
+          <button class="text-primary hover:text-accent text-sm font-semibold px-2" title="Save">
+            <i class="fas fa-floppy-disk"></i> Save
+          </button>
+        </form>
+        <div class="flex items-center gap-4 text-sm">
+          <span class="text-gray-500">
+            <%= g.registersFilled %>/<%= totalSessions %> registers &middot;
+            <strong class="text-primary"><%= g.registerPoints %></strong> pts
+          </span>
+          <form method="POST" action="/admin/groups/<%= g._id %>/delete"
+                onsubmit="return confirm('Delete <%= g.name %> and all its registers and scores? This cannot be undone.')">
+            <button class="text-red-500 hover:text-red-700" title="Delete group"><i class="fas fa-trash"></i></button>
+          </form>
+        </div>
+      </div>
+
+      <div class="px-6 py-5 grid md:grid-cols-2 gap-6">
+
+        <!-- Roster -->
+        <div>
+          <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">
+            Members (<%= (g.members || []).filter(m => m.active).length %> active)
+          </h3>
+          <% if (!(g.members || []).length) { %>
+            <p class="text-sm text-gray-400 italic">No members yet.</p>
+          <% } else { %>
+            <ul class="divide-y border rounded-lg">
+              <% g.members.forEach((m, i) => { %>
+                <li class="flex items-center gap-3 px-3 py-2 <%= m.active ? '' : 'bg-gray-50 text-gray-400' %>">
+                  <span class="w-6 text-xs text-gray-400"><%= i + 1 %></span>
+                  <span class="flex-1 text-sm <%= m.active ? 'text-gray-800' : 'line-through' %>"><%= m.name %></span>
+                  <form method="POST" action="/admin/groups/<%= g._id %>/members/<%= m.id %>/toggle">
+                    <button class="text-xs text-gray-500 hover:text-primary" title="<%= m.active ? 'Mark as no longer attending' : 'Mark as active' %>">
+                      <i class="fas <%= m.active ? 'fa-user-slash' : 'fa-user-check' %>"></i>
+                    </button>
+                  </form>
+                  <form method="POST" action="/admin/groups/<%= g._id %>/members/<%= m.id %>/delete"
+                        onsubmit="return confirm('Remove <%= m.name %> from this group?')">
+                    <button class="text-xs text-red-400 hover:text-red-600" title="Remove"><i class="fas fa-xmark"></i></button>
+                  </form>
+                </li>
+              <% }) %>
+            </ul>
+          <% } %>
+        </div>
+
+        <!-- Add / import -->
+        <div class="space-y-5">
+          <form method="POST" action="/admin/groups/<%= g._id %>/members">
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Add members</label>
+            <textarea name="name" rows="3" placeholder="One name per line"
+                      class="w-full p-3 border border-gray-300 rounded-lg text-sm mb-2"></textarea>
+            <button class="bg-primary hover:bg-accent text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
+              Add
+            </button>
+          </form>
+
+          <% if (namedGroups.length) { %>
+            <form method="POST" action="/admin/groups/<%= g._id %>/import">
+              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+                Or import from membership forms
+              </label>
+              <div class="flex gap-2">
+                <select name="source" class="flex-1 p-2 border border-gray-300 rounded-lg text-sm">
+                  <% namedGroups.forEach(nm => { %>
+                    <option value="<%= nm %>" <%= nm === g.name ? 'selected' : '' %>><%= nm %></option>
+                  <% }) %>
+                </select>
+                <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-semibold px-4 rounded-lg transition">
+                  Import
+                </button>
+              </div>
+              <p class="text-xs text-gray-400 mt-1">Adds anyone whose membership form names that life group, skipping duplicates.</p>
+            </form>
+          <% } %>
+        </div>
+
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('partials/admin-footer') %>

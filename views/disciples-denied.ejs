@@ -1,0 +1,21 @@
+<%- include('partials/header', { activePage: 'disciples', title: 'Facilitators only' }) %>
+<%- include('partials/disciples-nav', { section: '', role, canWrite }) %>
+
+<div class="max-w-md mx-auto px-6 py-20 text-center">
+  <i class="fas fa-user-lock text-5xl text-gray-300 mb-4"></i>
+  <h1 class="text-2xl font-bold font-heading text-primary mb-2">Facilitators only</h1>
+  <p class="text-gray-600 mb-8">
+    The register and the rubric scores are filled in by life group facilitators. You are signed in
+    as a member.
+  </p>
+  <a href="/disciples/logout" class="inline-block bg-primary hover:bg-accent text-white font-bold px-6 py-3 rounded-full transition">
+    Sign in as a facilitator
+  </a>
+  <p class="mt-6">
+    <a href="/disciples" class="text-sm text-gray-500 hover:text-primary">
+      <i class="fas fa-arrow-left mr-1"></i>Back to the sessions
+    </a>
+  </p>
+</div>
+
+<%- include('partials/footer') %>
